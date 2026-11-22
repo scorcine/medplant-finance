@@ -124,6 +124,21 @@ export default function AgendaPage() {
     .filter((shift) => shift.date === selectedDay)
     .sort((a, b) => a.start.localeCompare(b.start));
   const monthPrefix = `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}`;
+  const byPlace = (() => {
+    const map = new Map<string, { place: ShiftLocation; count: number; total: number }>();
+    for (const shift of visible) {
+      if (!shift.date.startsWith(monthPrefix)) continue;
+      const place = placeOf(shift.locationId);
+      if (!place) continue;
+      const current = map.get(place.id) ?? { place, count: 0, total: 0 };
+      current.count += 1;
+      current.total += place.defaultRate;
+      map.set(place.id, current);
+    }
+    return Array.from(map.values()).sort((a, b) => b.total - a.total || a.place.name.localeCompare(b.place.name));
+  })();
+  const receiveTotal = byPlace.reduce((sum, item) => sum + item.total, 0);
+  const receiveCount = byPlace.reduce((sum, item) => sum + item.count, 0);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -421,6 +436,51 @@ export default function AgendaPage() {
           setAgenda(mergeShifts(loadImportedShifts()));
         }}
       />
+
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">A receber no mês por local</h2>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">
+              Soma dos plantões de {monthLabel}
+              {focus === "juntos" ? "" : ` · ${calendars.find((calendar) => calendar.id === focus)?.name ?? ""}`}.
+            </p>
+          </div>
+          {byPlace.length > 0 ? (
+            <p className="text-sm font-semibold">
+              {receiveCount} plantão{receiveCount === 1 ? "" : "ões"} · {formatBRL(receiveTotal)}
+            </p>
+          ) : null}
+        </div>
+        {byPlace.length === 0 ? (
+          <p className="mt-4 text-sm text-[var(--color-muted)]">
+            Nenhum plantão com valor cadastrado neste mês. Associe os compromissos aos locais em{" "}
+            <Link href="/locais" className="text-[var(--color-accent)] hover:underline">
+              Plantões e valores
+            </Link>
+            .
+          </p>
+        ) : (
+          <ul className="mt-4 divide-y divide-[var(--color-border)]">
+            {byPlace.map(({ place, count, total }) => (
+              <li key={place.id} className="flex items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: place.color }} aria-hidden />
+                  <span className="truncate font-medium">{place.name}</span>
+                  <span className="shrink-0 text-[var(--color-muted)]">
+                    · {count}× {formatBRL(place.defaultRate)}
+                  </span>
+                </span>
+                <span className="shrink-0 font-semibold">{formatBRL(total)}</span>
+              </li>
+            ))}
+            <li className="flex items-center justify-between gap-3 border-t border-[var(--color-border)] pt-3 text-sm font-semibold">
+              <span>Total a receber</span>
+              <span>{formatBRL(receiveTotal)}</span>
+            </li>
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
