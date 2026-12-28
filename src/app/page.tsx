@@ -97,8 +97,13 @@ export default function DashboardPage() {
         <section className="rounded-2xl border border-[var(--color-accent)]/40 bg-[var(--color-surface)] p-5">
           <h2 className="font-semibold">{owner ? "Complete a configuração" : "Comece pelo seu cadastro"}</h2>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
-            O app começa vazio. Tudo o que aparece aqui vem do que você cadastrar.
+            O app começa vazio. Se você já tinha dados e guardou o código de recuperação, abra Sincronizar aparelhos e entre com esse código.
           </p>
+          {!owner ? (
+            <Link href="/sincronizar" className="mt-3 inline-block text-sm text-[var(--color-accent)] hover:underline">
+              Recuperar com o código
+            </Link>
+          ) : null}
           <ul className="mt-4 space-y-2">
             {steps.map((step) => (
               <li key={step.href}>

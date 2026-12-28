@@ -4,6 +4,7 @@ import { SYNCED_KEYS, diffValues, sameContent, type SyncOp } from "@/lib/sync-me
 const CODE_KEY = "medplant-sync-codigo";
 const BASE_KEY = "medplant-sync-base";
 const LAST_KEY = "medplant-sync-ultima";
+const SAVED_KEY = "medplant-sync-codigo-guardado";
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const DEVICE_KEY = "medplant-aparelho";
@@ -159,8 +160,14 @@ async function runSync(create = false) {
       if (current !== sent[key]) {
         again = true;
       } else if (!sameContent(current, server)) {
-        writeLocal(key, server);
-        applied = true;
+        const localHasData = Boolean(current && current !== "[]" && current !== "{}");
+        const serverEmpty = server === null || server === "[]" || server === "{}";
+        if (localHasData && serverEmpty) {
+          again = true;
+        } else {
+          writeLocal(key, server);
+          applied = true;
+        }
       }
       base[key] = server;
     }
@@ -207,7 +214,10 @@ export function startSync() {
     clearTimeout(timer);
     timer = setTimeout(() => void syncNow(), 1500);
   };
-  window.addEventListener(DATA_EVENT, soon);
+  window.addEventListener(DATA_EVENT, () => {
+    void ensureCloudBackup();
+    soon();
+  });
   window.addEventListener("focus", () => void syncNow());
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void syncNow();
@@ -215,7 +225,34 @@ export function startSync() {
   setInterval(() => {
     if (document.visibilityState === "visible") void syncNow();
   }, 45_000);
-  void syncNow();
+  void ensureCloudBackup();
+}
+
+function hasLocalData() {
+  return SYNCED_KEYS.some((key) => {
+    const value = localStorage.getItem(key);
+    return Boolean(value && value !== "[]" && value !== "{}");
+  });
+}
+
+export async function ensureCloudBackup() {
+  if (typeof window === "undefined") return;
+  if (!getSyncCode() && hasLocalData()) {
+    try {
+      await createFamilySync();
+    } catch {
+      return;
+    }
+  }
+  await syncNow();
+}
+
+export function codeWasSaved() {
+  return localStorage.getItem(SAVED_KEY) === "1";
+}
+
+export function markCodeSaved() {
+  localStorage.setItem(SAVED_KEY, "1");
 }
 
 export async function createFamilySync() {

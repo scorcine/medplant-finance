@@ -16,6 +16,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { BackupBanner } from "@/components/backup-banner";
 import { InstallApp } from "@/components/install-app";
 import { loadOwner, type Person } from "@/lib/people";
 import { DATA_EVENT } from "@/lib/records";
@@ -134,6 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+        <BackupBanner />
         <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
       </div>
     </div>
