@@ -216,7 +216,8 @@ export default function CarteiraPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Carteira de investimentos</h1>
             <p className="mt-1 text-sm text-[var(--color-muted)]">
-              Ações, FIIs, ETFs, BDRs, exterior e cripto são atualizados pela cotação do pregão.
+              Ações, FIIs, ETFs, BDRs, exterior e cripto são atualizados pela cotação do pregão. O mercado completo e a
+              adequação da carteira ficam em Investimentos.
             </p>
           </div>
         </div>

@@ -6,6 +6,7 @@ export const SYNCED_KEYS = [
   "medplant-gastos",
   "medplant-cartoes",
   "medplant-carteira",
+  "medplant-plano-investimento",
   "medplant-agenda-shifts",
   "medplant-calendar-secret",
   "medplant-agenda-ocultos",
